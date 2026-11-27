@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div class="page-header-main">
+    <p class="page-date">{{ today|date:"l, j F Y" }}</p>
+    <h1 class="page-title">{{ greeting }}, {{ user.first_name|default:user.username }}</h1>
+    <ul class="summary-line">
+      <li>
+        <i class="bi bi-clock" aria-hidden="true"></i>
+        <a href="{% url 'leaves:my_list' %}?status=pending"><strong>{{ my_pending_count }}</strong> request{{ my_pending_count|pluralize }} you sent {{ my_pending_count|pluralize:"is,are" }} pending</a>
+      </li>
+      {% if user.is_approver %}
+      <li>
+        <i class="bi bi-inbox" aria-hidden="true"></i>
+        <a href="{% url 'leaves:approvals' %}"><strong>{{ approval_count }}</strong> waiting for your decision</a>
+      </li>
+      {% endif %}
+      <li>
+        <i class="bi bi-sun" aria-hidden="true"></i>
+        <span><strong>{{ away_today|length }}</strong> {% if away_today|length == 1 %}person{% else %}people{% endif %} away today</span>
+      </li>
+    </ul>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{% url 'leaves:choose_type' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Request leave</a>
+  </div>
+</header>
+
+{% if user.is_unassigned or i_am_on_leave %}
+<div class="notice-stack">
+  {% if user.is_unassigned %}
+  <div class="alert vm-alert vm-alert-info" role="status">
+    <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+    <div class="vm-alert-text">Your account does not have a role yet. A CEO will assign your role and team. You can already request leave; a CEO will review it.</div>
+  </div>
+  {% endif %}
+  {% if i_am_on_leave %}
+  <div class="alert vm-alert vm-alert-warning" role="status">
+    <i class="bi bi-sun-fill" aria-hidden="true"></i>
+    <div class="vm-alert-text">You are on leave today.{% if led_team and not user.is_ceo %} While you are away, a CEO reviews the requests of team {{ led_team }}.{% endif %}</div>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-xl-7 d-flex flex-column gap-4">
+    {% if user.is_approver %}
+    <section class="panel" aria-labelledby="queue-title">
+      <div class="panel-header">
+        <h2 class="panel-title" id="queue-title">Waiting for your decision</h2>
+        <a class="panel-link" href="{% url 'leaves:approvals' %}">All approvals<i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      </div>
+      {% if approval_queue %}
+      <ul class="item-list">
+        {% for leave in approval_queue %}
+        <li>
+          {% include "includes/avatar.html" with person=leave.requester %}
+          <div class="item-main">
+            <div class="item-heading">
+              <a class="item-title" href="{{ leave.get_absolute_url }}">{{ leave.requester }}</a>
+              {% if leave.requester.team %}<span class="item-aside">{{ leave.requester.team }}</span>{% endif %}
+            </div>
+            <div class="item-meta">
+              {% include "includes/leave_type_badge.html" %}
+              <span>{{ leave.period_display }}</span>
+            </div>
+          </div>
+          <div class="item-actions">
+            {% if leave.viewer_can_approve %}
+            <form method="post" action="{% url 'leaves:approve' leave.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="btn btn-success btn-sm"><i class="bi bi-check-lg" aria-hidden="true"></i>Approve</button>
+            </form>
+            {% endif %}
+            <a class="btn btn-default btn-sm" href="{{ leave.get_absolute_url }}">Review</a>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      {% include "includes/empty_state.html" with icon="bi-check2-circle" title="You're all caught up" text="New leave requests from the people you review will appear here." %}
+      {% endif %}
+    </section>
+    {% endif %}
+
+    <section class="panel" aria-labelledby="recent-title">
+      <div class="panel-header">
+        <h2 class="panel-title" id="recent-title">Your recent requests</h2>
+        <a class="panel-link" href="{% url 'leaves:my_list' %}">All your requests<i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      </div>
+      {% if my_recent %}
+      <ul class="item-list">
+        {% for leave in my_recent %}
+        <li>
+          <div class="item-main">
+            <a class="item-title" href="{{ leave.get_absolute_url }}">{{ leave.period_display }}</a>
+            <div class="item-meta">
+              {% include "includes/leave_type_badge.html" %}
+              <span>{{ leave.working_days|floatformat:"-1" }} working day{{ leave.working_days|pluralize }}</span>
+            </div>
+          </div>
+          {% include "includes/leave_status_badge.html" %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      {% url 'leaves:choose_type' as new_leave_url %}
+      {% include "includes/empty_state.html" with icon="bi-calendar3" title="No requests yet" text="Paid, unpaid and sick leave all start from the same short form." action_url=new_leave_url action_label="Request leave" action_icon="bi-plus-lg" %}
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="col-xl-5 d-flex flex-column gap-4">
+    <section class="panel" aria-labelledby="away-title">
+      <div class="panel-header">
+        <h2 class="panel-title" id="away-title">Away today</h2>
+        <span class="panel-count">{{ away_today|length }}</span>
+      </div>
+      {% if away_today %}
+      <ul class="item-list">
+        {% for leave in away_today %}
+        <li>
+          {% include "includes/avatar.html" with person=leave.requester %}
+          <div class="item-main">
+            <a class="item-title" href="{{ leave.requester.get_absolute_url }}">{{ leave.requester }}</a>
+            <div class="item-meta">
+              <span>Until {{ leave.end_date|date:"j M" }}</span>
+              {% if leave.requester.team %}<span class="sep">{{ leave.requester.team }}</span>{% endif %}
+            </div>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="panel-empty">Everyone is in today.</p>
+      {% endif %}
+    </section>
+
+    <section class="panel" aria-labelledby="upcoming-title">
+      <div class="panel-header">
+        <h2 class="panel-title" id="upcoming-title">Your upcoming leave</h2>
+      </div>
+      {% if my_upcoming %}
+      <ul class="item-list">
+        {% for leave in my_upcoming %}
+        <li>
+          <div class="item-main">
+            <a class="item-title" href="{{ leave.get_absolute_url }}">{{ leave.period_display }}</a>
+            <div class="item-meta">
+              {% include "includes/leave_type_badge.html" %}
+              <span>{{ leave.working_days|floatformat:"-1" }} working day{{ leave.working_days|pluralize }}</span>
+            </div>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="panel-empty">No approved leave coming up.</p>
+      {% endif %}
+    </section>
+
+    {% if org_counts %}
+    <section class="panel" aria-labelledby="org-title">
+      <div class="panel-header">
+        <h2 class="panel-title" id="org-title">Organisation</h2>
+      </div>
+      <div class="stat-links">
+        <a class="stat-link" href="{% url 'accounts:user_list' %}"><span><i class="bi bi-people" aria-hidden="true"></i>People</span><strong>{{ org_counts.people }}</strong></a>
+        <a class="stat-link" href="{% url 'accounts:role_list' %}"><span><i class="bi bi-person-badge" aria-hidden="true"></i>Roles</span><strong>{{ org_counts.roles }}</strong></a>
+        <a class="stat-link" href="{% url 'teams:list' %}"><span><i class="bi bi-diagram-3" aria-hidden="true"></i>Teams</span><strong>{{ org_counts.teams }}</strong></a>
+        <a class="stat-link" href="{% url 'projects:list' %}"><span><i class="bi bi-kanban" aria-hidden="true"></i>Projects</span><strong>{{ org_counts.projects }}</strong></a>
+      </div>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

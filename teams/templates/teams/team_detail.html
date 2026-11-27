@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}{{ team }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'teams:list' %}">Teams</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ team }}</li>
+  </ol>
+</nav>
+
+<header class="page-header">
+  <div class="page-header-main">
+    <h1 class="page-title">{{ team.name }}</h1>
+    <div class="page-meta">
+      {% if team.project %}<span>Works on <a class="link-quiet" href="{{ team.project.get_absolute_url }}">{{ team.project }}</a></span>{% else %}<span>No project yet</span>{% endif %}
+      <span class="sep">{{ members|length }} member{{ members|length|pluralize }}</span>
+    </div>
+  </div>
+  {% if user.is_ceo %}
+  <div class="page-actions">
+    <a class="btn btn-default" href="{% url 'teams:update' team.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i>Edit</a>
+    <a class="btn btn-danger-soft" href="{% url 'teams:delete' team.pk %}"><i class="bi bi-trash3" aria-hidden="true"></i>Delete</a>
+  </div>
+  {% endif %}
+</header>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <section class="panel" aria-labelledby="members-title">
+      <div class="panel-header">
+        <h2 class="panel-title" id="members-title">Members</h2>
+        <span class="panel-count">{{ members|length }}</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table data-table data-table-stack actions-inline table-hover align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Role</th>
+              <th scope="col">Today</th>
+              {% if user.is_ceo %}<th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for member in members %}
+            <tr>
+              <td>
+                <div class="cell-person">
+                  {% include "includes/avatar.html" with person=member %}
+                  <div class="cell-stack">
+                    <span class="d-flex flex-wrap align-items-center gap-2">
+                      <a class="cell-title" href="{{ member.get_absolute_url }}">{{ member }}</a>
+                      {% if member.pk == team.leader_id %}<span class="pill pill-lead">Team lead</span>{% endif %}
+                    </span>
+                    <span class="cell-sub">@{{ member.username }}</span>
+                  </div>
+                </div>
+              </td>
+              <td>{% include "includes/role_badge.html" with role=member.role %}</td>
+              <td data-label="Today">{% if member.pk in on_leave_ids %}<span class="pill pill-away">On leave</span>{% else %}<span class="text-none">In</span>{% endif %}</td>
+              {% if user.is_ceo %}
+              <td class="cell-actions">
+                <form method="post" action="{% url 'teams:remove_member' team.pk member.pk %}" onsubmit="return confirm('Remove {{ member|escapejs }} from {{ team|escapejs }}?');">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-icon btn-icon-danger" title="Remove from team" aria-label="Remove {{ member }} from the team"><i class="bi bi-person-dash" aria-hidden="true"></i></button>
+                </form>
+              </td>
+              {% endif %}
+            </tr>
+            {% empty %}
+            <tr class="empty-row"><td colspan="4">
+              {% if user.is_ceo %}
+              {% include "includes/empty_state.html" with icon="bi-people" title="No members yet" text="Add people with the form next to this list." %}
+              {% else %}
+              {% include "includes/empty_state.html" with icon="bi-people" title="No members yet" text="A CEO adds people to teams." %}
+              {% endif %}
+            </td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-lg-4 d-flex flex-column gap-4">
+    <section class="panel" aria-labelledby="lead-title">
+      <div class="panel-header">
+        <h2 class="panel-title" id="lead-title">Team lead</h2>
+      </div>
+      {% if team.leader %}
+      <div class="lead-card">
+        {% include "includes/avatar.html" with person=team.leader %}
+        <div class="item-main">
+          <a class="item-title" href="{{ team.leader.get_absolute_url }}">{{ team.leader }}</a>
+          <div class="item-meta">{% if team.leader.pk in on_leave_ids %}On leave today; a CEO reviews this team's requests{% else %}Reviews this team's leave requests{% endif %}</div>
+        </div>
+      </div>
+      {% else %}
+      <p class="panel-empty">No team lead. A CEO reviews this team's leave requests.</p>
+      {% endif %}
+    </section>
+
+    {% if add_member_form %}
+    <section class="panel" aria-labelledby="add-member-title">
+      <div class="panel-header">
+        <h2 class="panel-title" id="add-member-title">Add a member</h2>
+      </div>
+      <form method="post" action="{% url 'teams:add_member' team.pk %}" class="side-form">
+        {% csrf_token %}
+        <label class="visually-hidden" for="{{ add_member_form.user.id_for_label }}">Person</label>
+        {{ add_member_form.user }}
+        <button type="submit" class="btn btn-primary"><i class="bi bi-person-plus" aria-hidden="true"></i>Add to team</button>
+        <p class="side-form-note">People in another team move here. To move a team lead, first choose a new lead for their team.</p>
+      </form>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

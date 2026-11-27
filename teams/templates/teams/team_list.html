@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Teams{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div class="page-header-main">
+    <h1 class="page-title">Teams</h1>
+    <p class="page-subtitle">Who works together, on which project, and who leads them.</p>
+  </div>
+  {% if user.is_ceo %}
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{% url 'teams:create' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>New team</a>
+  </div>
+  {% endif %}
+</header>
+
+<section class="panel" aria-label="Teams">
+  {% include "includes/filter_form.html" %}
+  <div class="table-responsive">
+    <table class="table data-table data-table-stack actions-inline table-hover align-middle">
+      <thead>
+        <tr>
+          <th scope="col">Team</th>
+          <th scope="col">Project</th>
+          <th scope="col">Team lead</th>
+          <th scope="col">Members</th>
+          {% if user.is_ceo %}<th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for team in teams %}
+        <tr>
+          <td><a class="cell-title" href="{{ team.get_absolute_url }}">{{ team.name }}</a></td>
+          <td data-label="Project">{% if team.project %}<a class="link-quiet" href="{{ team.project.get_absolute_url }}">{{ team.project }}</a>{% else %}<span class="text-none">None</span>{% endif %}</td>
+          <td data-label="Lead">
+            {% if team.leader %}
+            <span class="d-inline-flex align-items-center gap-2">
+              {% include "includes/avatar.html" with person=team.leader size="sm" %}
+              <a class="link-quiet" href="{{ team.leader.get_absolute_url }}">{{ team.leader }}</a>
+            </span>
+            {% else %}<span class="text-none">None</span>{% endif %}
+          </td>
+          <td class="tabular" data-label="Members">{{ team.member_count }}</td>
+          {% if user.is_ceo %}
+          <td class="cell-actions">
+            <a class="btn btn-icon" href="{% url 'teams:update' team.pk %}" title="Edit" aria-label="Edit {{ team }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+            <a class="btn btn-icon btn-icon-danger" href="{% url 'teams:delete' team.pk %}" title="Delete" aria-label="Delete {{ team }}"><i class="bi bi-trash3" aria-hidden="true"></i></a>
+          </td>
+          {% endif %}
+        </tr>
+        {% empty %}
+        <tr class="empty-row"><td colspan="5">
+          {% if is_filtered %}
+          {% include "includes/empty_state.html" with icon="bi-search" title="No teams match" text="Search by team or project name, or clear the filters." %}
+          {% else %}
+          {% include "includes/empty_state.html" with icon="bi-diagram-3" title="No teams yet" text="A CEO creates teams and gives each one a project and a team lead." %}
+          {% endif %}
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "includes/pagination.html" %}
+</section>
+{% endblock %}

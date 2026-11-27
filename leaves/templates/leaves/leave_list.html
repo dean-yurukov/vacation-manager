@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}My leave{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div class="page-header-main">
+    <h1 class="page-title">My leave</h1>
+    <p class="page-subtitle">Your requests for paid, unpaid and sick leave. You can change or delete a request until it is approved.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{% url 'leaves:choose_type' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Request leave</a>
+  </div>
+</header>
+
+<section class="panel" aria-label="Your leave requests">
+  {% include "includes/status_tabs.html" %}
+  {% include "includes/filter_form.html" %}
+  <div class="table-responsive">
+    <table class="table data-table data-table-stack actions-inline table-hover align-middle">
+      <thead>
+        <tr>
+          <th scope="col">Request</th>
+          <th scope="col">Sent</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for leave in leave_requests %}
+        <tr>
+          <td>
+            <div class="cell-stack">
+              <a class="cell-title" href="{{ leave.get_absolute_url }}">{{ leave.period_display }}</a>
+              <span class="cell-sub">
+                {% include "includes/leave_type_badge.html" %}
+                <span>{{ leave.working_days|floatformat:"-1" }} working day{{ leave.working_days|pluralize }}</span>
+              </span>
+            </div>
+          </td>
+          <td class="text-nowrap" data-label="Sent">{{ leave.created_at|date:"j M Y" }}<span class="cell-sub d-inline ms-1">{{ leave.created_at|date:"H:i" }}</span></td>
+          <td>
+            {% include "includes/leave_status_badge.html" %}
+            {% if leave.approved and leave.approved_by %}<div class="cell-sub mt-1">by {{ leave.approved_by }}</div>{% endif %}
+          </td>
+          <td class="cell-actions">
+            {% if leave.attachment %}
+            <a class="btn btn-icon" href="{% url 'leaves:attachment' leave.pk %}" title="Download the sick note" aria-label="Download the sick note"><i class="bi bi-paperclip" aria-hidden="true"></i></a>
+            {% endif %}
+            {% if not leave.approved %}
+            <a class="btn btn-icon" href="{% url 'leaves:update' leave.pk %}" title="Edit" aria-label="Edit the request for {{ leave.period_display }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+            <a class="btn btn-icon btn-icon-danger" href="{% url 'leaves:delete' leave.pk %}" title="Delete" aria-label="Delete the request for {{ leave.period_display }}"><i class="bi bi-trash3" aria-hidden="true"></i></a>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr class="empty-row"><td colspan="4">
+          {% if is_filtered or current_status %}
+          {% include "includes/empty_state.html" with icon="bi-search" title="No requests match" text="Try another type, status or date, or clear the filters." %}
+          {% else %}
+          {% url 'leaves:choose_type' as new_leave_url %}
+          {% include "includes/empty_state.html" with icon="bi-calendar3" title="No leave requests yet" text="Paid, unpaid and sick leave all start from the same short form. Your team lead or a CEO reviews each request." action_url=new_leave_url action_label="Request leave" action_icon="bi-plus-lg" %}
+          {% endif %}
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "includes/pagination.html" %}
+</section>
+{% endblock %}

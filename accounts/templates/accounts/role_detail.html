@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ role }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'accounts:role_list' %}">Roles</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ role }}</li>
+  </ol>
+</nav>
+
+<header class="page-header">
+  <div class="page-header-main">
+    <h1 class="page-title">{{ role.name }}</h1>
+    <div class="page-meta">
+      <span>{{ page_obj.paginator.count }} {% if page_obj.paginator.count == 1 %}person has{% else %}people have{% endif %} this role</span>
+      {% if role.is_system %}<span class="pill pill-neutral"><i class="bi bi-lock" aria-hidden="true"></i>Built-in role</span>{% endif %}
+    </div>
+  </div>
+  {% if user.is_ceo and not role.is_system %}
+  <div class="page-actions">
+    <a class="btn btn-default" href="{% url 'accounts:role_update' role.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i>Rename</a>
+    <a class="btn btn-danger-soft" href="{% url 'accounts:role_delete' role.pk %}"><i class="bi bi-trash3" aria-hidden="true"></i>Delete</a>
+  </div>
+  {% endif %}
+</header>
+
+<section class="panel" aria-label="People with this role">
+  <div class="table-responsive">
+    <table class="table data-table data-table-stack actions-inline table-hover align-middle">
+      <thead>
+        <tr><th scope="col">Name</th><th scope="col">Team</th></tr>
+      </thead>
+      <tbody>
+        {% for person in people %}
+        <tr>
+          <td>
+            <div class="cell-person">
+              {% include "includes/avatar.html" with person=person %}
+              <div class="cell-stack">
+                <span class="d-flex flex-wrap align-items-center gap-2">
+                  <a class="cell-title" href="{{ person.get_absolute_url }}">{{ person.get_full_name|default:person.username }}</a>
+                  {% if person.pk in on_leave_ids %}<span class="pill pill-away">On leave</span>{% endif %}
+                </span>
+                <span class="cell-sub">@{{ person.username }}</span>
+              </div>
+            </div>
+          </td>
+          <td data-label="Team">{% if person.team %}<a class="link-quiet" href="{{ person.team.get_absolute_url }}">{{ person.team }}</a>{% else %}<span class="text-none">None</span>{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr class="empty-row"><td colspan="2">
+          {% url 'accounts:user_list' as people_url %}
+          {% include "includes/empty_state.html" with icon="bi-person-badge" title="Nobody has this role yet" text="A CEO can give people this role from their profile." action_url=people_url action_label="Go to People" %}
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "includes/pagination.html" %}
+</section>
+{% endblock %}

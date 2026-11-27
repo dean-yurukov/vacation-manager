@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Approvals{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div class="page-header-main">
+    <h1 class="page-title">Approvals</h1>
+    <p class="page-subtitle">{% if user.is_ceo %}Leave requests from every employee. Approve them, or reject them to delete them.{% else %}Leave requests from team {{ user.led_team_or_none }}. Approve them, or reject them to delete them.{% endif %}</p>
+  </div>
+</header>
+
+{% if viewer_on_leave and not user.is_ceo %}
+<div class="notice-stack">
+  <div class="alert vm-alert vm-alert-warning" role="status">
+    <i class="bi bi-sun-fill" aria-hidden="true"></i>
+    <div class="vm-alert-text">You are on leave today, so a CEO reviews your team's requests until you are back.</div>
+  </div>
+</div>
+{% endif %}
+
+<section class="panel" aria-label="Leave requests">
+  {% include "includes/status_tabs.html" %}
+  {% include "includes/filter_form.html" %}
+  <div class="table-responsive">
+    <table class="table data-table data-table-stack table-hover align-middle">
+      <thead>
+        <tr>
+          <th scope="col">Employee</th>
+          <th scope="col">Request</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="text-end"><span class="visually-hidden">Decision</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for leave in leave_requests %}
+        {% with team=leave.requester.team %}
+        <tr>
+          <td>
+            <div class="cell-person">
+              {% include "includes/avatar.html" with person=leave.requester %}
+              <div class="cell-stack">
+                <a class="cell-title" href="{{ leave.requester.get_absolute_url }}">{{ leave.requester }}{% if leave.requester_id == user.pk %} <span class="text-none fw-normal">(you)</span>{% endif %}</a>
+                <span class="cell-sub">
+                  {% if team %}{{ team }}{% else %}No team{% endif %}
+                  {% if user.is_ceo and team.leader_id and team.leader_id != leave.requester_id and team.leader_id in on_leave_ids %}
+                  <span class="pill pill-away" title="The team lead is on leave, so a CEO reviews this request">Lead away</span>
+                  {% endif %}
+                </span>
+              </div>
+            </div>
+          </td>
+          <td class="stack-full">
+            <div class="cell-stack">
+              <a class="cell-title" href="{{ leave.get_absolute_url }}">{{ leave.period_display }}</a>
+              <span class="cell-sub">
+                {% include "includes/leave_type_badge.html" %}
+                <span>{{ leave.working_days|floatformat:"-1" }} working day{{ leave.working_days|pluralize }}</span>
+                <span class="sep">sent {{ leave.created_at|date:"j M" }}</span>
+              </span>
+            </div>
+          </td>
+          <td>
+            {% include "includes/leave_status_badge.html" %}
+            {% if leave.approved and leave.approved_by %}<div class="cell-sub mt-1">by {{ leave.approved_by }}</div>{% endif %}
+          </td>
+          <td class="cell-actions">
+            {% if leave.attachment %}
+            <a class="btn btn-icon" href="{% url 'leaves:attachment' leave.pk %}" title="Download the sick note" aria-label="Download the sick note of {{ leave.requester }}"><i class="bi bi-paperclip" aria-hidden="true"></i></a>
+            {% endif %}
+            {% if leave.viewer_can_approve %}
+            <form method="post" action="{% url 'leaves:approve' leave.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="btn btn-success btn-sm"><i class="bi bi-check-lg" aria-hidden="true"></i>Approve</button>
+            </form>
+            <form method="post" action="{% url 'leaves:reject' leave.pk %}" onsubmit="return confirm('Reject the request of {{ leave.requester|escapejs }}? It will be deleted.');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger-soft btn-sm">Reject</button>
+            </form>
+            {% elif not leave.approved %}
+            <span class="cell-sub">Waiting for a CEO</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endwith %}
+        {% empty %}
+        <tr class="empty-row"><td colspan="4">
+          {% if is_filtered %}
+          {% include "includes/empty_state.html" with icon="bi-search" title="No requests match these filters" text="Try another name, type or date, or clear the filters." %}
+          {% elif current_status == "pending" %}
+          {% include "includes/empty_state.html" with icon="bi-check2-circle" title="You're all caught up" text="There are no requests waiting for a decision." %}
+          {% else %}
+          {% include "includes/empty_state.html" with icon="bi-inbox" title="No requests here yet" text="Requests appear here as soon as someone you review sends one." %}
+          {% endif %}
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "includes/pagination.html" %}
+</section>
+{% endblock %}

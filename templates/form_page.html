@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<div class="form-page">
+  {% if cancel_url %}<a class="back-link" href="{{ cancel_url }}"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back</a>{% endif %}
+  <header class="page-header">
+    <div class="page-header-main">
+      <h1 class="page-title">{{ page_title }}</h1>
+      {% if page_intro %}<p class="page-subtitle">{{ page_intro }}</p>{% endif %}
+    </div>
+  </header>
+
+  <form method="post" class="panel form-panel"{% if form.is_multipart %} enctype="multipart/form-data"{% endif %}>
+    {% csrf_token %}
+    <div class="panel-body">
+      {% include "includes/form_fields.html" %}
+    </div>
+    <div class="panel-footer">
+      {% if cancel_url %}<a class="btn btn-default" href="{{ cancel_url }}">Cancel</a>{% endif %}
+      <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

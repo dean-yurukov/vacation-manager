@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Not allowed{% endblock %}
+{% block content %}
+<div class="empty-page">
+  <span class="empty-state-icon" aria-hidden="true"><i class="bi bi-shield-lock"></i></span>
+  <h1 class="page-title">You can't do this</h1>
+  <p class="page-subtitle mx-auto">{% if exception %}{{ exception }}{% else %}You don't have permission to open this page.{% endif %}</p>
+  <a href="{% url 'core:dashboard' %}" class="btn btn-default mt-4"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back to the dashboard</a>
+</div>
+{% endblock %}

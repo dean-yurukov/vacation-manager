@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Create an account{% endblock %}
+{% block content %}
+<div class="auth-card auth-card-wide">
+  <div class="auth-brand">
+    {% include "includes/brand_mark.html" with large=True %}
+    <div>
+      <h1 class="auth-title">Create your account</h1>
+      <p class="auth-subtitle">You start without a role or team; a CEO assigns them.</p>
+    </div>
+  </div>
+  <form method="post" class="panel auth-panel">
+    {% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    <button type="submit" class="btn btn-primary w-100 mt-4">Create account</button>
+  </form>
+  <p class="auth-footer">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}{{ project }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'projects:list' %}">Projects</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ project }}</li>
+  </ol>
+</nav>
+
+<header class="page-header">
+  <div class="page-header-main">
+    <h1 class="page-title">{{ project.name }}</h1>
+    <div class="page-meta"><span>{{ teams|length }} team{{ teams|length|pluralize }} working on it</span></div>
+  </div>
+  {% if user.is_ceo %}
+  <div class="page-actions">
+    <a class="btn btn-default" href="{% url 'projects:update' project.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i>Edit</a>
+    <a class="btn btn-danger-soft" href="{% url 'projects:delete' project.pk %}"><i class="bi bi-trash3" aria-hidden="true"></i>Delete</a>
+  </div>
+  {% endif %}
+</header>
+
+<div class="row g-4">
+  <div class="col-lg-8 d-flex flex-column gap-4">
+    <section class="panel" aria-labelledby="about-title">
+      <div class="panel-header">
+        <h2 class="panel-title" id="about-title">Description</h2>
+      </div>
+      <div class="panel-body">
+        <p class="panel-text">{{ project.description|linebreaksbr }}</p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="teams-title">
+      <div class="panel-header">
+        <h2 class="panel-title" id="teams-title">Teams</h2>
+        <span class="panel-count">{{ teams|length }}</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table data-table data-table-stack actions-inline table-hover align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Team</th>
+              <th scope="col">Team lead</th>
+              <th scope="col">Members</th>
+              {% if user.is_ceo %}<th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for team in teams %}
+            <tr>
+              <td><a class="cell-title" href="{{ team.get_absolute_url }}">{{ team.name }}</a></td>
+              <td data-label="Lead">
+                {% if team.leader %}
+                <span class="d-inline-flex align-items-center gap-2">
+                  {% include "includes/avatar.html" with person=team.leader size="sm" %}
+                  <a class="link-quiet" href="{{ team.leader.get_absolute_url }}">{{ team.leader }}</a>
+                </span>
+                {% else %}<span class="text-none">None</span>{% endif %}
+              </td>
+              <td class="tabular" data-label="Members">{{ team.member_count }}</td>
+              {% if user.is_ceo %}
+              <td class="cell-actions">
+                <form method="post" action="{% url 'projects:remove_team' project.pk team.pk %}" onsubmit="return confirm('Remove team {{ team|escapejs }} from {{ project|escapejs }}?');">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-icon btn-icon-danger" title="Remove from project" aria-label="Remove team {{ team }} from the project"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                </form>
+              </td>
+              {% endif %}
+            </tr>
+            {% empty %}
+            <tr class="empty-row"><td colspan="4">
+              {% if user.is_ceo %}
+              {% include "includes/empty_state.html" with icon="bi-diagram-3" title="No team works on this yet" text="Add a team with the form next to this list." %}
+              {% else %}
+              {% include "includes/empty_state.html" with icon="bi-diagram-3" title="No team works on this yet" %}
+              {% endif %}
+            </td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  {% if add_team_form %}
+  <div class="col-lg-4">
+    <section class="panel" aria-labelledby="add-team-title">
+      <div class="panel-header">
+        <h2 class="panel-title" id="add-team-title">Add a team</h2>
+      </div>
+      {% if add_team_form.fields.team.queryset.exists %}
+      <form method="post" action="{% url 'projects:add_team' project.pk %}" class="side-form">
+        {% csrf_token %}
+        <label class="visually-hidden" for="{{ add_team_form.team.id_for_label }}">Team</label>
+        {{ add_team_form.team }}
+        <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i>Add team</button>
+        <p class="side-form-note">A team works on one project at a time; a team from another project moves here.</p>
+      </form>
+      {% else %}
+      <div class="side-form">
+        <p class="side-form-note">Every team already works on this project.</p>
+        <a class="btn btn-default" href="{% url 'teams:create' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Create a team</a>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

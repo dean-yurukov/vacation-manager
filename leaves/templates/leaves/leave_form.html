@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{% if leave %}Edit request{% else %}Request {{ leave_type.label|lower }}{% endif %}{% endblock %}
+{% block content %}
+<div class="form-page">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'leaves:my_list' %}">My leave</a></li>
+      {% if leave %}
+      <li class="breadcrumb-item"><a href="{{ leave.get_absolute_url }}">{{ leave.period_display }}</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Edit</li>
+      {% else %}
+      <li class="breadcrumb-item active" aria-current="page">New request</li>
+      {% endif %}
+    </ol>
+  </nav>
+  <header class="page-header">
+    <div class="page-header-main">
+      <h1 class="page-title">{% if leave %}Edit {{ leave_type.label|lower }}{% else %}Request leave{% endif %}</h1>
+      <p class="page-subtitle">Reviewed by {{ reviewer_summary }}.</p>
+    </div>
+  </header>
+
+  <form method="post" enctype="multipart/form-data" class="panel form-panel">
+    {% csrf_token %}
+    <div class="panel-header">
+      {% if type_switch %}
+      <nav class="segmented" aria-label="Kind of leave">
+        {% for option in type_switch %}
+        <a href="{{ option.url }}"{% if option.active %} class="active" aria-current="page"{% endif %}><i class="bi {{ option.icon }}" aria-hidden="true"></i>{{ option.label }}</a>
+        {% endfor %}
+      </nav>
+      {% else %}
+      <h2 class="panel-title">{{ leave_type.label }}</h2>
+      {% endif %}
+      <ul class="rule-list">
+        {% for icon, rule in type_rules %}
+        <li><i class="bi {{ icon }}" aria-hidden="true"></i>{{ rule }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="panel-body">
+      {% if leave.attachment %}
+      <div class="current-file">
+        <span><i class="bi bi-paperclip me-1" aria-hidden="true"></i>A sick note is attached</span>
+        <a href="{% url 'leaves:attachment' leave.pk %}">Download</a>
+      </div>
+      {% endif %}
+      {% include "includes/form_fields.html" %}
+    </div>
+    <div class="panel-footer">
+      <a class="btn btn-default" href="{% if leave %}{{ leave.get_absolute_url }}{% else %}{% url 'leaves:my_list' %}{% endif %}">Cancel</a>
+      <button type="submit" class="btn btn-primary">{% if leave %}Save changes{% else %}Send request{% endif %}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

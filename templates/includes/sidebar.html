@@ -1,0 +1,91 @@
+{% with ns=request.resolver_match.namespace url_name=request.resolver_match.url_name %}
+<div class="app-sidebar-wrap">
+  <aside class="offcanvas-lg offcanvas-start app-sidebar" tabindex="-1" id="app-sidebar" aria-label="Navigation">
+    <div class="offcanvas-header">
+      <a class="brand" href="{% url 'core:dashboard' %}">{% include "includes/brand_mark.html" %}<span>Vacation Manager</span></a>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#app-sidebar" aria-label="Close navigation"></button>
+    </div>
+    <div class="offcanvas-body">
+      <a class="brand sidebar-brand d-none d-lg-flex" href="{% url 'core:dashboard' %}">{% include "includes/brand_mark.html" %}<span>Vacation Manager</span></a>
+
+      <nav class="sidebar-nav" aria-label="Main">
+        <div class="sidebar-group">
+          <div class="sidebar-group-label" id="nav-group-leave">Leave</div>
+          <ul class="sidebar-list" aria-labelledby="nav-group-leave">
+            <li>
+              <a class="sidebar-link{% if ns == 'core' %} active{% endif %}" href="{% url 'core:dashboard' %}"{% if ns == 'core' %} aria-current="page"{% endif %}>
+                <i class="bi bi-grid-1x2" aria-hidden="true"></i><span>Dashboard</span>
+              </a>
+            </li>
+            <li>
+              <a class="sidebar-link{% if ns == 'leaves' and url_name != 'approvals' %} active{% endif %}" href="{% url 'leaves:my_list' %}"{% if ns == 'leaves' and url_name == 'my_list' %} aria-current="page"{% endif %}>
+                <i class="bi bi-calendar3" aria-hidden="true"></i><span>My leave</span>
+              </a>
+            </li>
+            {% if user.is_approver %}
+            <li>
+              <a class="sidebar-link{% if url_name == 'approvals' %} active{% endif %}" href="{% url 'leaves:approvals' %}"{% if url_name == 'approvals' %} aria-current="page"{% endif %}>
+                <i class="bi bi-inbox" aria-hidden="true"></i><span>Approvals</span>
+                {% if nav_pending_approvals %}<span class="sidebar-count" title="{{ nav_pending_approvals }} waiting for a decision">{{ nav_pending_approvals }}<span class="visually-hidden"> waiting</span></span>{% endif %}
+              </a>
+            </li>
+            {% endif %}
+          </ul>
+        </div>
+
+        <div class="sidebar-group">
+          <div class="sidebar-group-label" id="nav-group-org">Organisation</div>
+          <ul class="sidebar-list" aria-labelledby="nav-group-org">
+            <li>
+              <a class="sidebar-link{% if ns == 'accounts' and 'user_' in url_name %} active{% endif %}" href="{% url 'accounts:user_list' %}"{% if url_name == 'user_list' %} aria-current="page"{% endif %}>
+                <i class="bi bi-people" aria-hidden="true"></i><span>People</span>
+              </a>
+            </li>
+            <li>
+              <a class="sidebar-link{% if ns == 'accounts' and 'role_' in url_name %} active{% endif %}" href="{% url 'accounts:role_list' %}"{% if url_name == 'role_list' %} aria-current="page"{% endif %}>
+                <i class="bi bi-person-badge" aria-hidden="true"></i><span>Roles</span>
+              </a>
+            </li>
+            <li>
+              <a class="sidebar-link{% if ns == 'teams' %} active{% endif %}" href="{% url 'teams:list' %}"{% if ns == 'teams' and url_name == 'list' %} aria-current="page"{% endif %}>
+                <i class="bi bi-diagram-3" aria-hidden="true"></i><span>Teams</span>
+              </a>
+            </li>
+            <li>
+              <a class="sidebar-link{% if ns == 'projects' %} active{% endif %}" href="{% url 'projects:list' %}"{% if ns == 'projects' and url_name == 'list' %} aria-current="page"{% endif %}>
+                <i class="bi bi-kanban" aria-hidden="true"></i><span>Projects</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer dropup">
+        <button class="user-menu-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          {% include "includes/avatar.html" with person=user %}
+          <span class="user-menu-text">
+            <span class="user-menu-name">{{ user }}</span>
+            <span class="user-menu-role">{{ user.role }}</span>
+          </span>
+          <i class="bi bi-chevron-expand" aria-hidden="true"></i>
+          <span class="visually-hidden">Account menu</span>
+        </button>
+        <ul class="dropdown-menu">
+          <li><a class="dropdown-item" href="{{ user.get_absolute_url }}"><i class="bi bi-person" aria-hidden="true"></i>My profile</a></li>
+          <li><a class="dropdown-item" href="{% url 'accounts:password_change' %}"><i class="bi bi-key" aria-hidden="true"></i>Change password</a></li>
+          {% if user.is_staff %}
+          <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-gear" aria-hidden="true"></i>Django admin</a></li>
+          {% endif %}
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <form method="post" action="{% url 'accounts:logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Log out</button>
+            </form>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endwith %}

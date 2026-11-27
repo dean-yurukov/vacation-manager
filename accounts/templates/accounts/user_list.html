@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}People{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div class="page-header-main">
+    <h1 class="page-title">People</h1>
+    <p class="page-subtitle">Everyone in the organisation, with their role and team.</p>
+  </div>
+  {% if user.is_ceo %}
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{% url 'accounts:user_create' %}"><i class="bi bi-person-plus" aria-hidden="true"></i>New user</a>
+  </div>
+  {% endif %}
+</header>
+
+<section class="panel" aria-label="People">
+  {% include "includes/filter_form.html" %}
+  <div class="table-responsive">
+    <table class="table data-table data-table-stack actions-inline table-hover align-middle">
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Role</th>
+          <th scope="col">Team</th>
+          {% if user.is_ceo %}<th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for person in people %}
+        <tr>
+          <td>
+            <div class="cell-person">
+              {% include "includes/avatar.html" with person=person %}
+              <div class="cell-stack">
+                <span class="d-flex flex-wrap align-items-center gap-2">
+                  <a class="cell-title" href="{{ person.get_absolute_url }}">{{ person.get_full_name|default:person.username }}</a>
+                  {% if person.pk in on_leave_ids %}<span class="pill pill-away">On leave</span>{% endif %}
+                </span>
+                <span class="cell-sub">@{{ person.username }}</span>
+              </div>
+            </div>
+          </td>
+          <td>{% include "includes/role_badge.html" with role=person.role %}</td>
+          <td data-label="Team">{% if person.team %}<a class="link-quiet" href="{{ person.team.get_absolute_url }}">{{ person.team }}</a>{% else %}<span class="text-none">None</span>{% endif %}</td>
+          {% if user.is_ceo %}
+          <td class="cell-actions">
+            <a class="btn btn-icon" href="{% url 'accounts:user_update' person.pk %}" title="Edit" aria-label="Edit {{ person }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+            {% if person.pk != user.pk %}
+            <a class="btn btn-icon btn-icon-danger" href="{% url 'accounts:user_delete' person.pk %}" title="Delete" aria-label="Delete {{ person }}"><i class="bi bi-trash3" aria-hidden="true"></i></a>
+            {% endif %}
+          </td>
+          {% endif %}
+        </tr>
+        {% empty %}
+        <tr class="empty-row"><td colspan="4">
+          {% include "includes/empty_state.html" with icon="bi-search" title="Nobody matches" text="Search by username, first name, last name or role, or clear the filters." %}
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "includes/pagination.html" %}
+</section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% if status_tabs %}
+<nav class="panel-tabs" aria-label="Filter by status">
+  {% for tab in status_tabs %}
+  <a class="panel-tab{% if tab.active %} active{% endif %}" href="{{ tab.url }}"{% if tab.active %} aria-current="true"{% endif %}>
+    {{ tab.label }}<span class="tab-count">{{ tab.count }}</span>
+  </a>
+  {% endfor %}
+</nav>
+{% endif %}

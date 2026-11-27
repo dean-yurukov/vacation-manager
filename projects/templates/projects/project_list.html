@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Projects{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div class="page-header-main">
+    <h1 class="page-title">Projects</h1>
+    <p class="page-subtitle">What the company works on, and which teams are on each project.</p>
+  </div>
+  {% if user.is_ceo %}
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{% url 'projects:create' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>New project</a>
+  </div>
+  {% endif %}
+</header>
+
+<section class="panel" aria-label="Projects">
+  {% include "includes/filter_form.html" %}
+  <div class="table-responsive">
+    <table class="table data-table data-table-stack actions-inline table-hover align-middle">
+      <thead>
+        <tr>
+          <th scope="col">Project</th>
+          <th scope="col">Teams</th>
+          {% if user.is_ceo %}<th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for project in projects %}
+        <tr>
+          <td>
+            <div class="cell-stack cell-clip">
+              <a class="cell-title" href="{{ project.get_absolute_url }}">{{ project.name }}</a>
+              <span class="cell-sub">{{ project.description|truncatechars:120 }}</span>
+            </div>
+          </td>
+          <td class="tabular" data-label="Teams">{{ project.team_count }}</td>
+          {% if user.is_ceo %}
+          <td class="cell-actions">
+            <a class="btn btn-icon" href="{% url 'projects:update' project.pk %}" title="Edit" aria-label="Edit {{ project }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+            <a class="btn btn-icon btn-icon-danger" href="{% url 'projects:delete' project.pk %}" title="Delete" aria-label="Delete {{ project }}"><i class="bi bi-trash3" aria-hidden="true"></i></a>
+          </td>
+          {% endif %}
+        </tr>
+        {% empty %}
+        <tr class="empty-row"><td colspan="3">
+          {% if is_filtered %}
+          {% include "includes/empty_state.html" with icon="bi-search" title="No projects match" text="Search by project name or description, or clear the search." %}
+          {% else %}
+          {% include "includes/empty_state.html" with icon="bi-kanban" title="No projects yet" text="A CEO creates projects and assigns teams to them." %}
+          {% endif %}
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "includes/pagination.html" %}
+</section>
+{% endblock %}

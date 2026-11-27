@@ -1,0 +1,50 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}{% endblock %} · Vacation Manager</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+{% if user.is_authenticated %}
+<div class="app-shell">
+  {% include "includes/sidebar.html" %}
+  <div class="app-main">
+    <header class="app-topbar d-lg-none">
+      <a class="brand" href="{% url 'core:dashboard' %}">{% include "includes/brand_mark.html" %}<span>Vacation Manager</span></a>
+      <button class="btn btn-icon btn-icon-lg" type="button" data-bs-toggle="offcanvas" data-bs-target="#app-sidebar" aria-controls="app-sidebar" aria-label="Open navigation">
+        <i class="bi bi-list" aria-hidden="true"></i>
+      </button>
+    </header>
+{% endif %}
+    <main id="main-content" class="{% if user.is_authenticated %}app-content{% else %}auth-shell{% endif %}" tabindex="-1">
+      {% include "includes/messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+{% if user.is_authenticated %}
+  </div>
+</div>
+{% endif %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script>
+  // Filter and page-size dropdowns apply as soon as a new option is picked.
+  document.addEventListener("change", function (event) {
+    var field = event.target;
+    var form = field.form;
+    if (form && form.hasAttribute("data-autosubmit") && field.matches("select")) {
+      if (form.requestSubmit) { form.requestSubmit(); } else { form.submit(); }
+    }
+  });
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

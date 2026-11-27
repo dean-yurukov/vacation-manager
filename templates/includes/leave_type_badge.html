@@ -1,0 +1,1 @@
+<span class="pill pill-{{ leave.leave_type }}">{% if leave.leave_type == "paid" %}Paid{% elif leave.leave_type == "unpaid" %}Unpaid{% elif leave.leave_type == "sick" %}Sick{% else %}{{ leave.get_leave_type_display }}{% endif %}</span>

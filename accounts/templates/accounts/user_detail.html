@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}{{ person }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'accounts:user_list' %}">People</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ person }}</li>
+  </ol>
+</nav>
+
+<header class="page-header">
+  <div class="page-identity">
+    {% include "includes/avatar.html" with person=person size="lg" %}
+    <div class="page-header-main">
+      <h1 class="page-title">{{ person.get_full_name|default:person.username }}</h1>
+      <div class="page-meta">
+        <span>@{{ person.username }}</span>
+        {% include "includes/role_badge.html" with role=person.role %}
+        {% if is_on_leave %}<span class="pill pill-away">On leave today</span>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="page-actions">
+    {% if user.is_ceo %}
+    <a class="btn btn-default" href="{% url 'accounts:user_update' person.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i>Edit</a>
+    <a class="btn btn-default" href="{% url 'accounts:user_set_password' person.pk %}"><i class="bi bi-key" aria-hidden="true"></i>Set password</a>
+    {% if person.pk != user.pk %}
+    <a class="btn btn-danger-soft" href="{% url 'accounts:user_delete' person.pk %}"><i class="bi bi-trash3" aria-hidden="true"></i>Delete</a>
+    {% endif %}
+    {% elif person.pk == user.pk %}
+    <a class="btn btn-default" href="{% url 'accounts:password_change' %}"><i class="bi bi-key" aria-hidden="true"></i>Change password</a>
+    {% endif %}
+  </div>
+</header>
+
+<div class="row g-4">
+  <div class="col-lg-5 d-flex flex-column gap-4">
+    <section class="panel" aria-labelledby="details-title">
+      <div class="panel-header">
+        <h2 class="panel-title" id="details-title">Details</h2>
+      </div>
+      <dl class="detail-list">
+        <dt>Username</dt><dd>{{ person.username }}</dd>
+        <dt>First name</dt><dd>{{ person.first_name|default:"—" }}</dd>
+        <dt>Last name</dt><dd>{{ person.last_name|default:"—" }}</dd>
+        <dt>Role</dt><dd><a class="link-quiet" href="{{ person.role.get_absolute_url }}">{{ person.role }}</a></dd>
+        <dt>Team</dt>
+        <dd>
+          {% if person.team %}
+          <a class="link-quiet" href="{{ person.team.get_absolute_url }}">{{ person.team }}</a>
+          {% if person.team.project %}<span class="text-none"> · works on </span><a class="link-quiet" href="{{ person.team.project.get_absolute_url }}">{{ person.team.project }}</a>{% endif %}
+          {% else %}<span class="text-none">No team</span>{% endif %}
+        </dd>
+        {% if led_team %}<dt>Leads</dt><dd><a class="link-quiet" href="{{ led_team.get_absolute_url }}">{{ led_team }}</a></dd>{% endif %}
+        <dt>Joined</dt><dd>{{ person.date_joined|date:"j F Y" }}</dd>
+      </dl>
+    </section>
+
+    {% if team_form %}
+    <section class="panel" aria-labelledby="team-title">
+      <div class="panel-header">
+        <h2 class="panel-title" id="team-title">Team</h2>
+      </div>
+      <form method="post" action="{% url 'accounts:user_set_team' person.pk %}" class="side-form">
+        {% csrf_token %}
+        <label class="form-label mb-0" for="{{ team_form.team.id_for_label }}">Member of</label>
+        <div class="d-flex gap-2">
+          {{ team_form.team }}
+          <button class="btn btn-primary" type="submit">Save</button>
+        </div>
+        {% if led_team %}
+        <p class="side-form-note">{{ person.first_name|default:person.username }} leads {{ led_team }}. Moving them to another team also ends that.</p>
+        {% endif %}
+      </form>
+    </section>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-7">
+    {% if show_requests %}
+    <section class="panel" aria-labelledby="requests-title">
+      <div class="panel-header">
+        <h2 class="panel-title" id="requests-title">Recent leave requests</h2>
+        {% if person.pk == user.pk %}<a class="panel-link" href="{% url 'leaves:my_list' %}">All your requests<i class="bi bi-arrow-right" aria-hidden="true"></i></a>{% endif %}
+      </div>
+      {% if recent_requests %}
+      <ul class="item-list">
+        {% for leave in recent_requests %}
+        <li>
+          <div class="item-main">
+            <a class="item-title" href="{{ leave.get_absolute_url }}">{{ leave.period_display }}</a>
+            <div class="item-meta">
+              {% include "includes/leave_type_badge.html" %}
+              <span>{{ leave.working_days|floatformat:"-1" }} working day{{ leave.working_days|pluralize }}</span>
+            </div>
+          </div>
+          {% include "includes/leave_status_badge.html" %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="panel-empty">No leave requests yet.</p>
+      {% endif %}
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

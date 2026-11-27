@@ -1,0 +1,6 @@
+<div class="empty-state">
+  <span class="empty-state-icon" aria-hidden="true"><i class="bi {{ icon|default:'bi-inbox' }}"></i></span>
+  <p class="empty-state-title">{{ title }}</p>
+  {% if text %}<p class="empty-state-text">{{ text }}</p>{% endif %}
+  {% if action_url %}<a class="btn btn-default btn-sm" href="{{ action_url }}">{% if action_icon %}<i class="bi {{ action_icon }}" aria-hidden="true"></i>{% endif %}{{ action_label }}</a>{% endif %}
+</div>

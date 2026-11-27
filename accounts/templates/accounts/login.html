@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <div class="auth-brand">
+    {% include "includes/brand_mark.html" with large=True %}
+    <div>
+      <h1 class="auth-title">Log in to Vacation Manager</h1>
+      <p class="auth-subtitle">Request leave and see who is away.</p>
+    </div>
+  </div>
+  <form method="post" class="panel auth-panel">
+    {% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="btn btn-primary w-100 mt-4">Log in</button>
+  </form>
+  {% if signup_enabled %}
+  <p class="auth-footer">New to the company? <a href="{% url 'accounts:register' %}">Create an account</a></p>
+  {% endif %}
+</div>
+{% endblock %}

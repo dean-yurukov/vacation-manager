@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}{{ leave.get_leave_type_display }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    {% if leave.requester_id == user.pk %}
+    <li class="breadcrumb-item"><a href="{% url 'leaves:my_list' %}">My leave</a></li>
+    {% else %}
+    <li class="breadcrumb-item"><a href="{% url 'leaves:approvals' %}">Approvals</a></li>
+    {% endif %}
+    <li class="breadcrumb-item active" aria-current="page">{{ leave.period_display }}</li>
+  </ol>
+</nav>
+
+<header class="page-header">
+  <div class="page-header-main">
+    <h1 class="page-title">{{ leave.period_display }}</h1>
+    <div class="page-meta">
+      {% include "includes/leave_type_badge.html" %}
+      {% include "includes/leave_status_badge.html" %}
+      <span>{{ leave.working_days|floatformat:"-1" }} working day{{ leave.working_days|pluralize }}</span>
+    </div>
+  </div>
+  {% if can_edit or can_delete %}
+  <div class="page-actions">
+    {% if can_edit %}<a class="btn btn-default" href="{% url 'leaves:update' leave.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i>Edit</a>{% endif %}
+    {% if can_delete %}<a class="btn btn-danger-soft" href="{% url 'leaves:delete' leave.pk %}"><i class="bi bi-trash3" aria-hidden="true"></i>Delete</a>{% endif %}
+  </div>
+  {% endif %}
+</header>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <section class="panel" aria-labelledby="details-title">
+      <div class="panel-header">
+        <h2 class="panel-title" id="details-title">Request</h2>
+      </div>
+      <dl class="detail-list">
+        <dt>Employee</dt>
+        <dd>
+          <span class="d-inline-flex align-items-center gap-2">
+            {% include "includes/avatar.html" with person=leave.requester size="sm" %}
+            <a class="link-quiet" href="{{ leave.requester.get_absolute_url }}">{{ leave.requester }}</a>
+          </span>
+          {% if leave.requester.team %}<span class="text-none"> · {{ leave.requester.team }}</span>{% endif %}
+        </dd>
+        <dt>Kind</dt><dd>{{ leave.get_leave_type_display }}</dd>
+        <dt>From</dt><dd>{{ leave.start_date|date:"l, j F Y" }}</dd>
+        <dt>To</dt><dd>{{ leave.end_date|date:"l, j F Y" }}</dd>
+        {% if not leave.is_sick %}<dt>Half day</dt><dd>{{ leave.half_day|yesno:"Yes,No" }}</dd>{% endif %}
+        <dt>Working days</dt><dd class="tabular">{{ leave.working_days|floatformat:"-1" }}</dd>
+        {% if leave.is_sick %}
+        <dt>Sick note</dt>
+        <dd>
+          {% if leave.attachment %}
+          <a class="btn btn-default btn-sm" href="{% url 'leaves:attachment' leave.pk %}"><i class="bi bi-download" aria-hidden="true"></i>Download sick note</a>
+          {% else %}
+          <span class="text-danger">Missing</span>
+          {% endif %}
+        </dd>
+        {% endif %}
+      </dl>
+      {% if is_reviewer and not leave.approved %}
+      <div class="decision-bar">
+        {% if can_approve %}
+        <p>This request is waiting for your decision.</p>
+        <div class="decision-actions">
+          <form method="post" action="{% url 'leaves:reject' leave.pk %}" onsubmit="return confirm('Reject this request? It will be deleted.');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger-soft"><i class="bi bi-x-lg" aria-hidden="true"></i>Reject and delete</button>
+          </form>
+          <form method="post" action="{% url 'leaves:approve' leave.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <button type="submit" class="btn btn-success"><i class="bi bi-check-lg" aria-hidden="true"></i>Approve</button>
+          </form>
+        </div>
+        {% else %}
+        <p><i class="bi bi-sun me-1" aria-hidden="true"></i>You are on leave today, so a CEO reviews this request.</p>
+        {% endif %}
+      </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="col-lg-4">
+    <section class="panel" aria-labelledby="progress-title">
+      <div class="panel-header">
+        <h2 class="panel-title" id="progress-title">Progress</h2>
+      </div>
+      <ol class="timeline">
+        <li>
+          <span class="timeline-dot is-done" aria-hidden="true"><i class="bi bi-send"></i></span>
+          <div class="timeline-title">Sent by {% if leave.requester_id == user.pk %}you{% else %}{{ leave.requester }}{% endif %}</div>
+          <div class="timeline-meta">{{ leave.created_at|date:"j M Y, H:i" }}</div>
+        </li>
+        <li>
+          {% if leave.approved %}
+          <span class="timeline-dot is-done" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
+          <div class="timeline-title">Approved{% if leave.approved_by %} by {{ leave.approved_by }}{% endif %}</div>
+          {% if leave.approved_at %}<div class="timeline-meta">{{ leave.approved_at|date:"j M Y, H:i" }}</div>{% endif %}
+          {% else %}
+          <span class="timeline-dot is-waiting" aria-hidden="true"><i class="bi bi-clock"></i></span>
+          <div class="timeline-title">Waiting for a decision</div>
+          <div class="timeline-meta">Reviewed by {{ reviewer_summary }}.</div>
+          {% endif %}
+        </li>
+      </ol>
+    </section>
+  </div>
+</div>
+{% endblock %}

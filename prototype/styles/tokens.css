@@ -1,0 +1,199 @@
+/*
+ * Design tokens. Light is the default; dark mode swaps the same names.
+ * Values follow DESIGN.md (Steady Blue, Morning Sun, cool neutrals).
+ */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --primary: #2457d6;
+  --primary-hover: #1e4bbd;
+  --primary-active: #1a41a4;
+  --primary-text: #2457d6;
+  --primary-soft: #ebf1fd;
+  --primary-border: #c8d7f7;
+  --on-primary: #ffffff;
+  --sun-from: #fbbf24;
+  --sun-to: #f97316;
+
+  --bg: #f4f6fa;
+  --sidebar: #ebeff6;
+  --surface: #ffffff;
+  --surface-muted: #f8f9fc;
+  --surface-raised: #ffffff;
+  --hover: #f2f5f9;
+  --press: #e8ecf2;
+  --tint: rgba(20, 28, 43, 0.05);
+  --border: #e0e5ed;
+  --border-soft: #eceff4;
+  --border-strong: #cdd4df;
+  --border-hover: #b5bfcd;
+  --ink: #141c2b;
+  --text: #2a3344;
+  --muted: #5a6475;
+  --icon: #6b7689;
+  --placeholder: #667085;
+  --overlay: rgba(20, 28, 43, 0.36);
+
+  --success: #15803d;
+  --success-hover: #11692f;
+  --success-soft: #e7f5ec;
+  --success-border: #bfe2cc;
+  --success-ink: #14532d;
+  --warning-soft: #fdf4dd;
+  --warning-border: #f3dba3;
+  --warning-ink: #854d0e;
+  --danger: #c42b34;
+  --danger-hover: #a8222b;
+  --danger-soft: #fdeeef;
+  --danger-border: #f5c7ca;
+  --danger-ink: #9f1d26;
+  --info-ink: #1d3f99;
+  --neutral-soft: #eef1f6;
+  --neutral-border: #c9d0dc;
+  --neutral-ink: #475265;
+
+  /* Leave types: soft fill, line (edges and dots) and ink (text) */
+  --annual-soft: #e2f1fc;
+  --annual-line: #6aaee3;
+  --annual-ink: #0b5a85;
+  --sick-soft: #fde7ea;
+  --sick-line: #e98aa0;
+  --sick-ink: #9d1a3a;
+  --unpaid-soft: #f1e9fd;
+  --unpaid-line: #a988e3;
+  --unpaid-ink: #6327a0;
+  --remote-soft: #dcf3ef;
+  --remote-line: #5cbfb0;
+  --remote-ink: #0f5e57;
+
+  /* Balance meter */
+  --meter-track: #e7ebf2;
+  --meter-taken: #4c6fb8;
+  --meter-booked: #2457d6;
+  --meter-pending: #e3a72f;
+  --meter-request: #7ea3f0;
+
+  /* Calendar */
+  --weekend: #f5f7fa;
+  --holiday: #e9f2fc;
+  --holiday-ink: #1d5a8a;
+
+  /* Avatars */
+  --tone-0-bg: #e3eafb; --tone-0-ink: #24408f;
+  --tone-1-bg: #ece6fb; --tone-1-ink: #553399;
+  --tone-2-bg: #dcf1ee; --tone-2-ink: #0f6159;
+  --tone-3-bg: #fbeed8; --tone-3-ink: #84490b;
+  --tone-4-bg: #fbe4ea; --tone-4-ink: #94213f;
+  --tone-5-bg: #e4e8ef; --tone-5-ink: #374255;
+
+  --shadow-xs: 0 1px 2px rgba(20, 28, 43, 0.05);
+  --shadow-sm: 0 1px 3px rgba(20, 28, 43, 0.06), 0 1px 2px rgba(20, 28, 43, 0.04);
+  --shadow-pop: 0 8px 8px -4px rgba(20, 28, 43, 0.08), 0 4px 6px -2px rgba(20, 28, 43, 0.06);
+  --focus-ring: 0 0 0 3px rgba(36, 87, 214, 0.28);
+  --select-chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a6475' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='m6 9 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --primary: #3b6fe0;
+  --primary-hover: #4a7cec;
+  --primary-active: #3363cc;
+  --primary-text: #8db0ff;
+  --primary-soft: #1b2944;
+  --primary-border: #2d4373;
+  --on-primary: #ffffff;
+
+  --bg: #0e131b;
+  --sidebar: #121822;
+  --surface: #161d28;
+  --surface-muted: #1a2230;
+  --surface-raised: #1c2432;
+  --hover: #1e2735;
+  --press: #253042;
+  --tint: rgba(255, 255, 255, 0.06);
+  --border: #263042;
+  --border-soft: #202938;
+  --border-strong: #354157;
+  --border-hover: #46536b;
+  --ink: #eef2f8;
+  --text: #c8d0dd;
+  --muted: #95a1b5;
+  --icon: #8794aa;
+  --placeholder: #8692a6;
+  --overlay: rgba(4, 7, 12, 0.62);
+
+  --success: #157a3f;
+  --success-hover: #178a47;
+  --success-soft: #12291c;
+  --success-border: #1f4a31;
+  --success-ink: #86e0ab;
+  --warning-soft: #2e2410;
+  --warning-border: #5a4414;
+  --warning-ink: #f5c873;
+  --danger: #cf3a44;
+  --danger-hover: #dc4a54;
+  --danger-soft: #331a1d;
+  --danger-border: #5e2a30;
+  --danger-ink: #ff9ba3;
+  --info-ink: #a9c3ff;
+  --neutral-soft: #1f2734;
+  --neutral-border: #3a4559;
+  --neutral-ink: #b3bdcc;
+
+  --annual-soft: #10304a;
+  --annual-line: #3f86c2;
+  --annual-ink: #8fcaf5;
+  --sick-soft: #3a1823;
+  --sick-line: #a5476a;
+  --sick-ink: #f6a3b8;
+  --unpaid-soft: #29193f;
+  --unpaid-line: #7d5bbd;
+  --unpaid-ink: #c9adf7;
+  --remote-soft: #0f2f2d;
+  --remote-line: #2f9285;
+  --remote-ink: #7fdccf;
+
+  --meter-track: #222b3a;
+  --meter-taken: #6a8cd6;
+  --meter-booked: #3b6fe0;
+  --meter-pending: #d79b28;
+  --meter-request: #8db0ff;
+
+  --weekend: #121821;
+  --holiday: #10233a;
+  --holiday-ink: #8ec4f0;
+
+  --tone-0-bg: #1f2c4a; --tone-0-ink: #a9c0f5;
+  --tone-1-bg: #2a2147; --tone-1-ink: #c6b3f2;
+  --tone-2-bg: #12312d; --tone-2-ink: #8ad8cb;
+  --tone-3-bg: #362714; --tone-3-ink: #f2c98a;
+  --tone-4-bg: #3a1a25; --tone-4-ink: #f3a7bb;
+  --tone-5-bg: #262e3b; --tone-5-ink: #c2cad8;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-pop: 0 8px 8px -4px rgba(0, 0, 0, 0.45), 0 4px 6px -2px rgba(0, 0, 0, 0.35);
+  --focus-ring: 0 0 0 3px rgba(141, 176, 255, 0.35);
+  --select-chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2395a1b5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='m6 9 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+:root {
+  --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fast: 160ms;
+  --slow: 260ms;
+  --sidebar-width: 252px;
+
+  /* Layers, lowest to highest */
+  --z-sticky: 20;
+  --z-backdrop: 30;
+  --z-drawer: 40;
+  --z-popover: 50;
+  --z-toast: 60;
+}

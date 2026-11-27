@@ -1,0 +1,24 @@
+{% if form.non_field_errors %}
+<div class="alert vm-alert vm-alert-danger form-errors" role="alert">
+  <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+  <div class="vm-alert-text">{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>
+</div>
+{% endif %}
+{% for field in form.hidden_fields %}{{ field }}{% endfor %}
+{% for field in form.visible_fields %}
+<div class="field">
+  {% if field.widget_type == "checkbox" %}
+  <div class="form-check form-switch">
+    {{ field }}
+    <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+  </div>
+  {% else %}
+  <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required-mark" aria-hidden="true">*</span>{% endif %}</label>
+  {{ field }}
+  {% endif %}
+  {% if field.help_text %}<div class="form-text" id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</div>{% endif %}
+  {% for error in field.errors %}
+  <div class="invalid-feedback d-block" id="{{ field.auto_id }}_error"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ error }}</span></div>
+  {% endfor %}
+</div>
+{% endfor %}

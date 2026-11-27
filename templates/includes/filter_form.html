@@ -1,0 +1,37 @@
+{% if filter_form %}
+<form method="get" class="toolbar" role="search" data-autosubmit>
+  {% for field in filter_form %}
+    {% if field.name == "status" and status_tabs %}
+    <input type="hidden" name="status" value="{{ current_status }}">
+    {% elif field.widget_type == "search" %}
+    <div class="toolbar-search">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <label class="visually-hidden" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+    </div>
+    {% elif field.widget_type == "date" %}
+    <div class="toolbar-field">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+    </div>
+    {% else %}
+    <div class="toolbar-field">
+      <label class="visually-hidden" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+    </div>
+    {% endif %}
+  {% endfor %}
+  <input type="hidden" name="page_size" value="{{ page_size }}">
+  <div class="toolbar-actions">
+    <button type="submit" class="btn btn-default">Apply</button>
+    {% if is_filtered %}<a class="btn btn-quiet" href="{{ request.path }}">Clear</a>{% endif %}
+  </div>
+  {% if filter_form.errors %}
+  <div class="toolbar-errors">
+    {% for field in filter_form %}{% for error in field.errors %}
+    <div class="invalid-feedback d-block"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ field.label }}: {{ error }}</span></div>
+    {% endfor %}{% endfor %}
+  </div>
+  {% endif %}
+</form>
+{% endif %}

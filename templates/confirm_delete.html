@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ object_label }}{% endblock %}
+{% block content %}
+<div class="form-page">
+  <a class="back-link" href="{{ cancel_url }}"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back</a>
+  <header class="page-header">
+    <div class="page-header-main">
+      <h1 class="page-title">Delete this {{ object_label }}?</h1>
+    </div>
+  </header>
+
+  <form method="post" class="panel form-panel">
+    {% csrf_token %}
+    <div class="panel-body">
+      <p class="panel-text">You are about to delete <strong>{{ object }}</strong>. This cannot be undone.</p>
+      {% if delete_warnings %}
+      <div class="notice-stack mt-3 mb-0">
+        {% for warning in delete_warnings %}
+        <div class="alert vm-alert vm-alert-warning">
+          <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+          <div class="vm-alert-text">{{ warning }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <div class="panel-footer">
+      <a class="btn btn-default" href="{{ cancel_url }}">Cancel</a>
+      <button type="submit" class="btn btn-danger"><i class="bi bi-trash3" aria-hidden="true"></i>Delete {{ object_label }}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

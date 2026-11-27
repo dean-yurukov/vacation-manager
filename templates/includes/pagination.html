@@ -1,0 +1,46 @@
+{% if page_obj and page_obj.paginator.count %}
+<div class="list-footer">
+  <p class="list-footer-count">{{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }}</p>
+  {% if page_obj.has_other_pages %}
+  <nav aria-label="Pages">
+    <ul class="pager">
+      <li>
+        {% if page_obj.has_previous %}
+        <a href="{% querystring page=page_obj.previous_page_number %}" aria-label="Previous page"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+        {% else %}
+        <span class="is-disabled" aria-hidden="true"><i class="bi bi-chevron-left"></i></span>
+        {% endif %}
+      </li>
+      {% for number in page_range %}
+      <li>
+        {% if number == page_obj.paginator.ELLIPSIS %}
+        <span class="is-gap">&hellip;</span>
+        {% elif number == page_obj.number %}
+        <span class="is-current" aria-current="page">{{ number }}</span>
+        {% else %}
+        <a href="{% querystring page=number %}" aria-label="Page {{ number }}">{{ number }}</a>
+        {% endif %}
+      </li>
+      {% endfor %}
+      <li>
+        {% if page_obj.has_next %}
+        <a href="{% querystring page=page_obj.next_page_number %}" aria-label="Next page"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        {% else %}
+        <span class="is-disabled" aria-hidden="true"><i class="bi bi-chevron-right"></i></span>
+        {% endif %}
+      </li>
+    </ul>
+  </nav>
+  {% endif %}
+  <form method="get" class="page-size-form" data-autosubmit>
+    {% for key, values in request.GET.lists %}{% if key != "page" and key != "page_size" %}{% for value in values %}
+    <input type="hidden" name="{{ key }}" value="{{ value }}">
+    {% endfor %}{% endif %}{% endfor %}
+    <label for="page-size">Rows per page</label>
+    <select id="page-size" name="page_size" class="form-select form-select-sm">
+      {% for size in page_sizes %}<option value="{{ size }}"{% if size == page_size %} selected{% endif %}>{{ size }}</option>{% endfor %}
+    </select>
+    <noscript><button type="submit" class="btn btn-default btn-sm">Apply</button></noscript>
+  </form>
+</div>
+{% endif %}

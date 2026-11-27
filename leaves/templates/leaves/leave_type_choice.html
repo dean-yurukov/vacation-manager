@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Request leave{% endblock %}
+{% block content %}
+<div class="form-page">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'leaves:my_list' %}">My leave</a></li>
+      <li class="breadcrumb-item active" aria-current="page">New request</li>
+    </ol>
+  </nav>
+  <header class="page-header">
+    <div class="page-header-main">
+      <h1 class="page-title">Request leave</h1>
+      <p class="page-subtitle">Choose the kind of leave. You can switch on the next page too.</p>
+    </div>
+  </header>
+
+  <section class="panel" aria-label="Kinds of leave">
+    <ul class="option-list">
+      {% for option in leave_type_options %}
+      <li>
+        <a class="option-row" href="{% url 'leaves:create' option.type %}">
+          <span class="option-icon option-icon-{{ option.type }}" aria-hidden="true"><i class="bi {{ option.icon }}"></i></span>
+          <span class="option-text">
+            <span class="option-title d-block">{{ option.title }}</span>
+            <span class="option-description d-block">{{ option.text }}</span>
+          </span>
+          <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}
